@@ -85,6 +85,29 @@ func TestT4_NewStorageByDriverName_NoOptionsFallsBackToDatabaseTime(t *testing.T
 	assert.LessOrEqual(t, time.Since(got).Abs(), 2*time.Minute)
 }
 
+// 驱动名由 sql.DB 自动识别的入口也必须支持透传（gorm/sqlx/xorm/beego 的
+// 兜底路径是 NewStorageBySqlDb，旧实现没有 options 参数）。
+func TestT4_NewStorageBySqlDbWithOptions_TimeProviderPassthrough(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "t4-sqldb-bysqldb.db")
+	db, err := sql.Open("sqlite3", dbPath)
+	require.NoError(t, err)
+	db.SetMaxOpenConns(1)
+	defer db.Close()
+
+	injected := time.Date(2026, 12, 25, 11, 22, 33, 444555666, time.UTC)
+	provider := &t4FixedTimeProvider{value: injected}
+	cm := storage.NewFixedSqlDBConnectionManager(db)
+
+	s, err := NewStorageBySqlDbWithOptions(context.Background(), db, cm,
+		NewSqlDbStorageOptions().SetTimeProvider(provider))
+	require.NoError(t, err)
+
+	got, err := s.GetTime(context.Background())
+	require.NoError(t, err)
+	assert.Equal(t, injected, got)
+	assert.Equal(t, int64(1), provider.callCount())
+}
+
 // options 里 TimeProvider 为 nil 时等价于不注入（避免"传了空 options 就换源"的误解）。
 func TestT4_NewStorageByDriverNameWithOptions_NilTimeProvider(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "t4-sqldb-nil.db")

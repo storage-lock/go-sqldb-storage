@@ -40,6 +40,14 @@ func NewStorage(db *sql.DB) (storage.Storage, error) {
 // 仓库全部调用此名）；曾有工作区改动把它内联进 NewStorage 导致符号消失，本次恢复为
 // 独立函数，NewStorage 改为委托它实现，行为与原来完全一致（含 nil db 显式报错）。
 func NewStorageBySqlDb(db *sql.DB, connectionManager storage.ConnectionManager[*sql.DB]) (storage.Storage, error) {
+	return NewStorageBySqlDbWithOptions(context.Background(), db, connectionManager, nil)
+}
+
+// NewStorageBySqlDbWithOptions 根据sql.DB与连接管理器创建 Storage，并透传可选参数。
+//
+// 与 NewStorageByDriverNameWithOptions 的区别：驱动名靠 sql.DB 的 driver 类型
+// 自动识别，调用方不必自己判断方言（gorm/sqlx/xorm/beego 的兜底路径均走这里）。
+func NewStorageBySqlDbWithOptions(ctx context.Context, db *sql.DB, connectionManager storage.ConnectionManager[*sql.DB], options *SqlDbStorageOptions) (storage.Storage, error) {
 	if db == nil {
 		return nil, fmt.Errorf("db can not nil")
 	}
@@ -47,7 +55,7 @@ func NewStorageBySqlDb(db *sql.DB, connectionManager storage.ConnectionManager[*
 	if err != nil {
 		return nil, err
 	}
-	return NewStorageByDriverName(driverName, connectionManager)
+	return NewStorageByDriverNameWithOptions(ctx, driverName, connectionManager, options)
 }
 
 // NewStorageByConnectionManager 从sql.DB的连接管理器中创建Storage
