@@ -8,10 +8,10 @@ require (
 	github.com/go-sql-driver/mysql v1.7.1
 	github.com/lib/pq v1.10.9
 	github.com/mattn/go-sqlite3 v1.14.17
-	github.com/storage-lock/go-mysql-storage v0.0.3
-	github.com/storage-lock/go-postgresql-storage v0.0.3
-	github.com/storage-lock/go-sqlite3-storage v0.0.2
-	github.com/storage-lock/go-sqlserver-storage v0.0.2
+	github.com/storage-lock/go-mysql-storage v0.1.1
+	github.com/storage-lock/go-postgresql-storage v0.1.1
+	github.com/storage-lock/go-sqlite3-storage v0.2.1
+	github.com/storage-lock/go-sqlserver-storage v0.1.1
 	github.com/storage-lock/go-storage v0.1.1
 	github.com/stretchr/testify v1.11.1
 )
@@ -27,7 +27,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/storage-lock/go-events v0.0.5 // indirect
-	github.com/storage-lock/go-sql-based-storage v0.0.2 // indirect
+	github.com/storage-lock/go-sql-based-storage v0.1.1 // indirect
 	github.com/storage-lock/go-storage-events v0.0.6 // indirect
 	github.com/storage-lock/go-storage-lock v0.3.2 // indirect
 	github.com/storage-lock/go-utils v0.0.2 // indirect
